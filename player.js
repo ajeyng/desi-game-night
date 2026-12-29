@@ -94,7 +94,6 @@ export function mountPlayer({ window }) {
       h("label", { for: "room" }, "Room code", h("input", { id: "room", class: "code", value: code, maxlength: 8, autocomplete: "off", autocapitalize: "characters", spellcheck: "false", required: true })),
       h("label", { for: "name" }, "Your first name or nickname", h("input", { id: "name", value: me.name || "", maxlength: 16, autocomplete: "off", required: true })),
       h("button", { id: "go", class: "main" }, "Join")),
-    h("p", { class: "note" }, "Running the game? ", h("a", { href: "host.html" }, "Open the host screen")),
   ];
 
   const teamPicker = () => [
