@@ -1,5 +1,5 @@
 // The rules of the game. Runs only on the host screen. No page or network code here.
-export const READY_MS = 3000;
+export const READY_MS = 10000;
 const AWAY_MS = 30000;
 const MAX_PLAYERS = 100;
 const PID = /^p[0-9a-f]{12}$/;
