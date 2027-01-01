@@ -11,7 +11,7 @@ const SAVE_FOR = 6 * 60 * 60 * 1000;
 
 export function mountHost({ window }) {
   const doc = window.document, root = doc.getElementById("app"), h = maker(doc);
-  let g = null, code = "", link = null, online = false, problem = "", timer = 0, beat = 0;
+  let g = null, code = "", link = null, online = false, problem = "", timer = 0, beat = 0, soon = 0;
   const setup = { names: [...defaultTeams], teams: 2, count: Math.min(12, questions.length), seconds: 20 };
 
   const save = () => {
@@ -24,14 +24,16 @@ export function mountHost({ window }) {
     } catch { return null; }
   };
   const tell = () => link?.publish(topicFor(code, "host"), game.view(g, questions, Date.now()));
-  const changed = () => { save(); tell(); render(); };
+  const changed = () => { clearTimeout(soon); soon = 0; save(); tell(); render(); };
+  // With a full room, many people join or answer at once. Group those into one update.
+  const changedSoon = () => { save(); render(); soon ||= setTimeout(() => { soon = 0; if (g) tell(); }, 250); };
 
   function listen(m) {
     const now = Date.now();
     const p = g.players[m.pid];
     if (m.type === "ping" && p) p.seen = now;
-    else if (m.type === "join" && game.join(g, m, now)) changed();
-    else if (m.type === "answer" && game.answer(g, m, now)) { game.tick(g, now); changed(); }
+    else if (m.type === "join" && game.join(g, m, now)) changedSoon();
+    else if (m.type === "answer" && game.answer(g, m, now)) { if (game.tick(g, now)) changed(); else changedSoon(); }
   }
 
   function openRoom(server) {
@@ -68,6 +70,8 @@ export function mountHost({ window }) {
   }
 
   function closeRoom() {
+    clearTimeout(soon);
+    soon = 0;
     clearInterval(timer);
     clearInterval(beat);
     link?.stop();
@@ -126,7 +130,7 @@ export function mountHost({ window }) {
           h("div", null, h("p", null, "Scan the code, or open"), h("p", { class: "url" }, joinUrl().split("?")[0].replace(/^https?:\/\//, "")),
             h("p", null, "and enter room"), h("p", { class: "code" }, code))),
         h("section", null, h("h1", null, all.length ? `${all.length} ${all.length === 1 ? "player" : "players"} in` : "Waiting for players"),
-          h("div", { class: "rosters" }, g.teams.map((t, i) => h("div", { class: `roster edge t${i}` }, h("h2", null, t.name),
+          h("div", { class: "rosters" }, g.teams.map((t, i) => h("div", { class: `roster edge t${i}` }, h("h2", null, `${t.name} (${all.filter(([, p]) => p.team === i).length})`),
             h("ul", null, all.filter(([, p]) => p.team === i).map(([pid, p]) => h("li", null, p.name,
               button(`x${pid}`, "Remove", () => { game.remove(g, pid); changed(); }, { class: "quiet", "aria-label": `Remove ${p.name}` })))))))),
       ),
@@ -190,5 +194,5 @@ export function mountHost({ window }) {
   }
 
   render();
-  return { stop: () => { clearInterval(timer); clearInterval(beat); link?.stop(); } };
+  return { stop: () => { clearTimeout(soon); clearInterval(timer); clearInterval(beat); link?.stop(); } };
 }

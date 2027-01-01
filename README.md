@@ -37,5 +37,5 @@ Open `questions.js` on GitHub, choose the pencil icon, edit, and commit. The fir
 - GitHub Pages only serves files, so phones and host exchange messages through a free public MQTT service (EMQX, with HiveMQ and Mosquitto as backups). These come with no uptime guarantee. You can add your own in `config.js`.
 - Messages on those services can be read by strangers. Use first names or nicknames only.
 - The repository is public, so anyone who reads `questions.js` can see the answers.
-- A room holds up to 100 players.
+- Made for groups of up to 25, and tested at that size in simulated games. The room does not turn people away until 100.
 - If phones cannot connect, switch from Wi-Fi to mobile data. Some work and school networks block these services.
